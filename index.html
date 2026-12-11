@@ -191,6 +191,70 @@
 .social-link.email:hover { color: #ea4335; transform: translateY(-3px); }
 .social-link.linkedin:hover { color: #0a66c2; transform: translateY(-3px); }
 .social-link.whatsapp:hover { color: #25d366; transform: translateY(-3px); }
+        /* Spotify Semi-Auto Horizontal Slider */
+.spotify-slider-wrapper {
+    position: relative;
+    margin-top: 12px;
+    margin-bottom: 16px;
+}
+
+.spotify-slider {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    gap: 12px;
+    border-radius: 8px;
+    scrollbar-width: none;
+}
+
+.spotify-slider::-webkit-scrollbar {
+    display: none;
+}
+
+.spotify-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+}
+
+.spotify-slide img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+}
+
+.spotify-slider-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(15, 23, 42, 0.75);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition: background 0.2s;
+}
+
+.spotify-slider-btn:hover {
+    background: rgba(15, 23, 42, 0.95);
+}
+
+.spotify-slider-btn.prev {
+    left: 10px;
+}
+
+.spotify-slider-btn.next {
+    right: 10px;
+}
     </style>
 </head>
 <body>
@@ -220,10 +284,21 @@
 <div class="project-card">
   <h2 data-en="📊 Spotify Streaming History Analysis - Power BI" data-id="📊 Analisis Riwayat Streaming Spotify - Power BI">📊 Analisis Riwayat Streaming Spotify - Power BI</h2>
 
-  <img src="project-3-spotify-dashboard-overview.png" alt="Spotify Power BI Dashboard - Overview" style="width: 100%; border-radius: 8px; margin-top: 12px; margin-bottom: 12px;">
-  <img src="project-3-spotify-dashboard-listening-patterns.png" alt="Spotify Power BI Dashboard - Listening Patterns" style="width: 100%; border-radius: 8px; margin-bottom: 12px;">
-  <img src="project-3-spotify-dashboard-details.png" alt="Spotify Power BI Dashboard - Details" style="width: 100%; border-radius: 8px; margin-bottom: 16px;">
-
+  <div class="spotify-slider-wrapper" id="spotifySliderWrapper">
+  <div class="spotify-slider" id="spotifySlider">
+    <div class="spotify-slide">
+      <img src="project-3-spotify-dashboard-overview.png" alt="Spotify Power BI Dashboard - Overview">
+    </div>
+    <div class="spotify-slide">
+      <img src="project-3-spotify-dashboard-listening-patterns.png" alt="Spotify Power BI Dashboard - Listening Patterns">
+    </div>
+    <div class="spotify-slide">
+      <img src="project-3-spotify-dashboard-details.png" alt="Spotify Power BI Dashboard - Details">
+    </div>
+  </div>
+  <button type="button" class="spotify-slider-btn prev" id="spotifyPrevBtn" aria-label="Previous slide">‹</button>
+  <button type="button" class="spotify-slider-btn next" id="spotifyNextBtn" aria-label="Next slide">›</button>
+</div>
   <p style="margin-bottom: 15px;">
     <strong data-en="🎯 1. Background &amp; Problem Statement:" data-id="🎯 1. Latar Belakang &amp; Rumusan Masalah:">🎯 1. Latar Belakang &amp; Rumusan Masalah:</strong>
     <span data-en="Music streaming platforms generate large volumes of playback history across multiple devices and time periods. Evaluating listening behavior, artist popularity, and shuffle/skip patterns requires a multi-page interactive dashboard to transform raw streaming logs (2015–2024) into clear behavioral insights." data-id="Platform streaming musik menghasilkan volume riwayat pemutaran lagu yang besar di berbagai perangkat dan rentang waktu. Mengevaluasi perilaku pendengar, popularitas artis, serta pola skip dan shuffle membutuhkan dashboard interaktif multi-halaman untuk mengubah log pemutaran mentah (2015–2024) menjadi wawasan perilaku yang terukur.">Platform streaming musik menghasilkan volume riwayat pemutaran lagu yang besar di berbagai perangkat dan rentang waktu. Mengevaluasi perilaku pendengar, popularitas artis, serta pola skip dan shuffle membutuhkan dashboard interaktif multi-halaman untuk mengubah log pemutaran mentah (2015–2024) menjadi wawasan perilaku yang terukur.</span>
@@ -823,5 +898,75 @@
             applyLanguage(currentLang);
         });
     </script>
+        <script>
+  (function () {
+    const slider = document.getElementById("spotifySlider");
+    const wrapper = document.getElementById("spotifySliderWrapper");
+    const prevBtn = document.getElementById("spotifyPrevBtn");
+    const nextBtn = document.getElementById("spotifyNextBtn");
+
+    if (!slider || !wrapper) return;
+
+    const totalSlides = slider.querySelectorAll(".spotify-slide").length;
+    let currentIndex = 0;
+    let autoPlayTimer = null;
+
+    function goToSlide(index) {
+      currentIndex = (index + totalSlides) % totalSlides;
+      slider.scrollTo({
+        left: currentIndex * slider.clientWidth,
+        behavior: "smooth"
+      });
+    }
+
+    function startAutoPlay() {
+      stopAutoPlay();
+      autoPlayTimer = setInterval(() => {
+        goToSlide(currentIndex + 1);
+      }, 4000);
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        goToSlide(currentIndex + 1);
+        startAutoPlay();
+      });
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        goToSlide(currentIndex - 1);
+        startAutoPlay();
+      });
+    }
+
+    slider.addEventListener("scroll", () => {
+      if (slider.clientWidth > 0) {
+        currentIndex = Math.round(slider.scrollLeft / slider.clientWidth);
+      }
+    }, { passive: true });
+
+    wrapper.addEventListener("mouseenter", stopAutoPlay);
+    wrapper.addEventListener("mouseleave", startAutoPlay);
+    wrapper.addEventListener("touchstart", stopAutoPlay, { passive: true });
+    wrapper.addEventListener("touchend", startAutoPlay, { passive: true });
+
+    window.addEventListener("resize", () => {
+      slider.scrollTo({
+        left: currentIndex * slider.clientWidth,
+        behavior: "auto"
+      });
+    });
+
+    startAutoPlay();
+  })();
+</script>
 </body>
 </html>
